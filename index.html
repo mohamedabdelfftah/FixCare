@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>FixCare</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --field: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --ok: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .brand small { display: block; color: var(--muted); font-size: 12px; }
+    .key-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--field);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab {
+      flex: 1;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--field);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    h2 { margin: 0 0 8px; font-size: 18px; }
+    p.hint { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--field);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 110px; }
+    .actions { display: flex; gap: 10px; margin-top: 12px; }
+    .btn {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 0;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      color: #fff;
+      background: var(--ok);
+    }
+    .btn.secondary { background: #334155; flex: 0 0 auto; }
+    .out {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--field);
+      border: 1px solid var(--border);
+      white-space: pre-wrap;
+      line-height: 1.7;
+      min-height: 110px;
+      font-size: 14px;
+    }
+    .status { margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">FC</div>
+      <div>
+        <strong>FixCare</strong>
+        <small>رعاية ذكية، حياة أسهل</small>
+      </div>
+    </div>
+    <button class="key-btn" type="button" onclick="toggleKey()">مفتاح Gemini</button>
+  </header>
+
+  <nav class="tabs" aria-label="أقسام FixCare">
+    <button class="tab active" type="button" onclick="setTab('repair', this)">Device Repair</button>
+    <button class="tab" type="button" onclick="setTab('health', this)">Health</button>
+    <button class="tab" type="button" onclick="setTab('ai', this)">المساعد الذكي</button>
+  </nav>
+
+  <main>
+    <section id="keyCard" class="card hidden">
+      <h2>إعداد مفتاح Gemini المحلي</h2>
+      <p class="hint">يُحفظ المفتاح داخل متصفح جهازك فقط (`localStorage`) ولا يُرفع على GitHub.</p>
+      <label for="apiKey">API Key</label>
+      <input id="apiKey" type="password" placeholder="AIza..." autocomplete="off" />
+      <div class="actions">
+        <button class="btn" type="button" onclick="saveKey()">حفظ المفتاح</button>
+        <button class="btn secondary" type="button" onclick="clearKey()">مسح</button>
+      </div>
+      <div id="keyStatus" class="status"></div>
+    </section>
+
+    <section class="card">
+      <h2 id="tabTitle">تشخيص أعطال الأجهزة</h2>
+      <p id="tabHint" class="hint">اكتب نوع الجهاز والعطل بالتفصيل لتحصل على خطوات فحص آمنة ومنظمة.</p>
+      <textarea id="prompt" placeholder="مثال: الموبايل بيفصل شحن فجأة أو الشاشة مش بتستجيب..."></textarea>
+      <div class="actions">
+        <button id="sendBtn" class="btn" type="button" onclick="sendQuery()">إرسال</button>
+        <button class="btn secondary" type="button" onclick="clearOutput()">تفريغ</button>
+      </div>
+      <div id="output" class="out">جاهز. اختر التبويب واكتب سؤالك.</div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'fixcare_gemini_api_key_v1';
+    let currentTab = 'repair';
+
+    const tabMeta = {
+      repair: {
+        title: 'تشخيص أعطال الأجهزة',
+        hint: 'اكتب نوع الجهاز والعطل بالتفصيل لتحصل على خطوات فحص آمنة ومنظمة.',
+        placeholder: 'مثال: الموبايل بيفصل شحن فجأة أو الشاشة مش بتستجيب...',
+        system: 'أنت مساعد فني لصيانة الأجهزة في FixCare. أجب بالعربية بخطوات مرقمة قصيرة وآمنة، ووضّح متى يجب التوجه لفني مختص.'
+      },
+      health: {
+        title: 'إرشادات صحية عامة',
+        hint: 'إرشادات توعوية عامة وليست تشخيصاً طبياً؛ راجع طبيباً عند الأعراض الشديدة أو الطارئة.',
+        placeholder: 'مثال: إرشادات عامة للترطيب أو النوم أو الإجهاد...',
+        system: 'أنت مساعد إرشادات صحية عامة في FixCare. أجب بالعربية بوضوح واختصار، وأضف تنبيهاً واضحاً لمراجعة الطبيب أو الطوارئ عند اللزوم.'
+      },
+      ai: {
+        title: 'المساعد الذكي',
+        hint: 'اسأل أي سؤال عام أو تقني وسيجيبك المساعد مباشرة.',
+        placeholder: 'اكتب سؤالك هنا...',
+        system: 'أنت مساعد ذكي داخل تطبيق FixCare. أجب بالعربية بدقة واختصار.'
+      }
+    };
+
+    const keyInput = document.getElementById('apiKey');
+    const keyStatus = document.getElementById('keyStatus');
+    const outputEl = document.getElementById('output');
+    const promptEl = document.getElementById('prompt');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function loadKeyState() {
+      const saved = localStorage.getItem(STORAGE_KEY) || '';
+      keyInput.value = saved;
+      keyStatus.textContent = saved ? 'مفتاح محفوظ محلياً على هذا الجهاز.' : 'لم يتم حفظ مفتاح بعد.';
+    }
+
+    function toggleKey() {
+      document.getElementById('keyCard').classList.toggle('hidden');
+      loadKeyState();
+    }
+
+    function saveKey() {
+      const val = keyInput.value.trim();
+      if (!val) {
+        keyStatus.textContent = 'اكتب المفتاح أولاً.';
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, val);
+      keyStatus.textContent = 'تم حفظ المفتاح محلياً.';
+      document.getElementById('keyCard').classList.add('hidden');
+    }
+
+    function clearKey() {
+      localStorage.removeItem(STORAGE_KEY);
+      keyInput.value = '';
+      keyStatus.textContent = 'تم مسح المفتاح.';
+    }
+
+    function setTab(tab, btnEl) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById('tabTitle').textContent = tabMeta[tab].title;
+      document.getElementById('tabHint').textContent = tabMeta[tab].hint;
+      promptEl.placeholder = tabMeta[tab].placeholder;
+    }
+
+    function clearOutput() {
+      promptEl.value = '';
+      outputEl.textContent = 'جاهز. اختر التبويب واكتب سؤالك.';
+    }
+
+    async function sendQuery() {
+      const text = promptEl.value.trim();
+      if (!text) return;
+
+      const apiKey = (localStorage.getItem(STORAGE_KEY) || '').trim();
+      if (!apiKey) {
+        outputEl.textContent = 'أضف مفتاح Gemini أولاً من زر "مفتاح Gemini" بالأعلى.';
+        document.getElementById('keyCard').classList.remove('hidden');
+        return;
+      }
+
+      sendBtn.disabled = true;
+      outputEl.textContent = 'جاري المعالجة...';
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: tabMeta[currentTab].system }] },
+            contents: [{ role: 'user', parts: [{ text }] }]
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          outputEl.textContent = data?.error?.message || 'حدث خطأ في الاتصال بـ Gemini.';
+          return;
+        }
+
+        const reply = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim();
+        outputEl.textContent = reply || 'لم يرد رد نصي.';
+      } catch (err) {
+        outputEl.textContent = 'تعذر الوصول للخدمة. تأكد من الإنترنت أو صلاحية المفتاح.';
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    loadKeyState();
+  </script>
+</body>
+</html>
